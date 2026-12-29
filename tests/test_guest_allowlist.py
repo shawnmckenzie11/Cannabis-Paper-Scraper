@@ -203,7 +203,7 @@ class TestGuestAllowlist(unittest.TestCase):
             s["logged_in"] = True
         with patch.object(self.app_module, "DatabaseManager", return_value=self._db_full()):
             paper = self.client.get("/api/papers/1").get_json()["paper"]
-        self.assertEqual(set(paper), set(_full_fake_paper()))
+        self.assertEqual(set(paper), set(_full_fake_paper()) | {"source_tier"})
 
     def test_graph_network_nodes_filtered(self):
         # /api/graph/network is MVP-gated (403) in tests, so check the shaper directly.
