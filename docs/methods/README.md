@@ -22,6 +22,7 @@
 | JSON Schema | `schemas/methods.schema.json` | Contract: provenance + missingness + IDEAS/SGBA hooks |
 | Completeness rule | `schemas/completeness_rules.json` | v0.7 reporting-completeness tiers (pending_biomedical) |
 | Annotation guide | `docs/methods/annotation-guide-draft.md` | Provenance, missingness, SGBA never-infer |
+| Adjudication guide | `docs/methods/adjudication-guide.md` | Reference-set adjudication decisions approved Nov 1, 2026 |
 | Shawn questions | `docs/methods/biomedical-adjudication-questions.md` | Q1–Q16 unanswered |
 | This index | `docs/methods/README.md` | Package map |
 
