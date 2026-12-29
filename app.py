@@ -2264,9 +2264,19 @@ def api_scheduler_status():
         "manual_edit_cycle": {
             "last_cycle_at": db.get_metadata("last_manual_edit_cycle_at"),
             "pending_edits": manual_edit_cycle.pending_edit_count(db),
-            "last_report": manual_edit_cycle.load_last_cycle_report(db),
+            "last_report": _manual_edit_report_for_response(manual_edit_cycle.load_last_cycle_report(db)),
         },
     })
+
+def _manual_edit_report_for_response(report):
+    """Hide subprocess error output, including output in previously stored reports."""
+    if not isinstance(report, dict):
+        return report
+    pull = report.get("pull_summary")
+    if not isinstance(pull, dict) or not pull.get("error"):
+        return report
+    return dict(report, pull_summary=dict(pull, error=GENERIC_SERVER_ERROR))
+
 
 @app.route("/api/manual-edit-cycle/status", methods=["GET"])
 @admin_required
@@ -2277,7 +2287,7 @@ def api_manual_edit_cycle_status():
     return jsonify({
         "last_cycle_at": db.get_metadata(manual_edit_cycle.METADATA_LAST_CYCLE),
         "pending_edits": manual_edit_cycle.pending_edit_count(db),
-        "last_report": manual_edit_cycle.load_last_cycle_report(db),
+        "last_report": _manual_edit_report_for_response(manual_edit_cycle.load_last_cycle_report(db)),
     })
 
 
@@ -2300,7 +2310,7 @@ def api_manual_edit_cycle_run():
         apply_cues=not bool(data.get("no_cues", False)),
         bump_version=not bool(data.get("no_version_bump", False)),
     )
-    return jsonify(result)
+    return jsonify(_manual_edit_report_for_response(result))
 
 def _calibration_output_dir() -> Path:
     """Returns the active calibration artifacts directory for this deployment."""
