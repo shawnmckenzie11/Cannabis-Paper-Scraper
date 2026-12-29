@@ -17,6 +17,7 @@
 | File | Path | Purpose |
 |------|------|---------|
 | Baseline audit | `docs/methods/wp1-baseline-audit.md` | keep / refine / drop / defer vs Seed needs |
+| Search strategy | `docs/methods/search-strategy.md` | Recovered record of the PubMed harvest through July 2026 |
 | Field dictionary | `docs/methods/field-dictionary.md` | Year-1 proposed fields; scientific values PENDING |
 | Schema proposal | `docs/methods/schema-proposal.md` | Narrative: technical vs Shawn questions |
 | JSON Schema | `schemas/methods.schema.json` | Contract: provenance + missingness + IDEAS/SGBA hooks |
