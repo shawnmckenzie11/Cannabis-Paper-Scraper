@@ -4429,6 +4429,7 @@
                     <div class="drawer-section abstract-section">
                         <div class="abstract-header-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                             <h4 style="margin: 0;">Abstract</h4>
+                            <span id="drawer-abstract-only" hidden style="font-size: 0.75rem; color: var(--text-secondary);" title="This record was classified using only the title and abstract.">Abstract only</span>
                         </div>
                         <p class="abstract-text" id="drawer-abstract">Full paragraph abstract text...</p>
                     </div>
@@ -6717,6 +6718,11 @@
             if (studyTypeHeaderEl) studyTypeHeaderEl.innerText = studyTypeStr;
             document.getElementById("drawer-authors").innerText = (paper.authors || []).join(", ") || "Not Reported";
             document.getElementById("drawer-journal-year").textContent = `*${paper.journal || "Unknown Source"}* (${paper.year || "N/A"})`;
+            const abstractOnlyFlag = document.getElementById("drawer-abstract-only");
+            if (abstractOnlyFlag) {
+                abstractOnlyFlag.hidden = IS_LOGGED_IN !== true ||
+                    !["abstract_only", "abstract_reclassify"].includes(paper.source_tier);
+            }
             document.getElementById("drawer-citations").innerText = paper.citation_count || 0;
             // Determine exposure type context for dynamic duration and frequency fields
             const studyTypes = Array.isArray(paper.study_type) ? paper.study_type : (paper.study_type ? [paper.study_type] : []);

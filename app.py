@@ -1557,8 +1557,10 @@ def api_search():
         search_ms = (time.perf_counter() - search_started) * 1000.0
         
         # Calculate newly_harvested boolean based on last auto-harvest timestamp
+        import content_tiers
         last_harvest_ts = db.get_metadata("last_daily_harvest_timestamp")
         for paper in results:
+            paper["source_tier"] = content_tiers.paper_source_tier(paper)
             paper_harvested = paper.get("date_harvested")
             if last_harvest_ts and paper_harvested:
                 paper["newly_harvested"] = paper_harvested >= last_harvest_ts
@@ -1586,6 +1588,9 @@ def api_get_paper(paper_id):
     if not paper:
         return jsonify({"error": "Paper not found."}), 404
     import methods_view
+    import content_tiers
+    paper = dict(paper)
+    paper["source_tier"] = content_tiers.paper_source_tier(paper)
     record = methods_view.load_methods_record(paper)
     if record is not None:
         # Badge omitted: compute() needs a study type the API does not expose yet (contract gap).
