@@ -242,57 +242,6 @@ def _simple(p, cfg, key, pattern, field=None, fields=None, group=0, sections=Non
     return _reported(p, hit)
 
 
-def _reported_sex_and_age(p, cfg):
-    """Sex and age are read independently; gender wording and weight do not fill them."""
-    sex = None
-    for sec, s, m in p.all(cfg["sex"]):
-        prefix = s[:m.start()]
-        # The nearest preceding demographic label determines which field this term describes.
-        labels = list(re.finditer(r"\b(?:sex(?:es)?|genders?)\b", prefix, _F))
-        if labels and labels[-1].group(0).lower().startswith("gender"):
-            continue
-        following = re.match(r"[^;,]*", s[m.end():]).group(0)
-        before = re.split(r"[;,]", prefix)[-1]
-        if re.search(r"\bgender\b", following, _F) and not (labels and labels[-1].group(0).lower().startswith("sex")):
-            continue
-        if re.search(r"(?:\b(?:transgender|cisgender)[- ]+|\b(?:identified|identify|identifies|identifying)(?: themselves)? as\s+)$",
-                     before, _F):
-            continue
-        sex = (sec, s, m)
-        break
-    return sex, p.first(cfg["age"])
-
-
-def _reported_gender(p, cfg):
-    """Only wording that explicitly describes gender; never derive it from sex."""
-    for sec, s in p.sents:
-        if sec in ("introduction", "discussion"):
-            continue
-        label = re.search(r"\bgenders?(?: identity| identities)?\b([^;]*)", s, _F)
-        terms = []
-        if label:
-            tail = label.group(1)
-            # Stop before a separate sex statement in the same sentence.
-            tail = re.split(r"\b(?:and\s+)?(?:biological\s+)?sex(?:es)?\b", tail, flags=_F)[0]
-            if re.search(cfg["gender_unknown"], tail, _F):
-                continue
-            end = label.start(1) + len(tail)
-            for pat in (cfg["gender_explicit"], cfg["gender_context"]):
-                terms.extend(re.finditer(pat, s[label.start():end], _F))
-            if terms:
-                lo = min(m.start() for m in terms) + label.start()
-                hi = max(m.end() for m in terms) + label.start()
-                return sec, s, s[lo:hi]
-        explicit = list(re.finditer(cfg["gender_explicit"], s, _F))
-        identity = re.search(r"\b(?:identified|identify|identifies|identifying)(?: themselves)? as\s+(" +
-                             cfg["gender_context"] + ")", s, _F)
-        if identity:
-            return sec, s, identity.group(1)
-        if explicit:
-            return sec, s, s[explicit[0].start():explicit[-1].end()]
-    return None
-
-
 def extract(paper, cfg=None):
     """paper: {paper_id:int, pmid:str, source_tier, sections:[{type,text}], mesh:[D-ids],
     status: ok|fetch_failed|parse_failed|source_not_available|budget_cap}.
@@ -474,6 +423,57 @@ def extract(paper, cfg=None):
         else:
             R[key] = _missing(p, key)
     return {"record": rec, "excluded": None, "study_type": _study_type_for_rules(rt, None)}
+
+
+def _reported_sex_and_age(p, cfg):
+    """Sex and age are read independently; gender wording and weight do not fill them."""
+    sex = None
+    for sec, s, m in p.all(cfg["sex"]):
+        prefix = s[:m.start()]
+        # The nearest preceding demographic label determines which field this term describes.
+        labels = list(re.finditer(r"\b(?:sex(?:es)?|genders?)\b", prefix, _F))
+        if labels and labels[-1].group(0).lower().startswith("gender"):
+            continue
+        following = re.match(r"[^;,]*", s[m.end():]).group(0)
+        before = re.split(r"[;,]", prefix)[-1]
+        if re.search(r"\bgender\b", following, _F) and not (labels and labels[-1].group(0).lower().startswith("sex")):
+            continue
+        if re.search(r"(?:\b(?:transgender|cisgender)[- ]+|\b(?:identified|identify|identifies|identifying)(?: themselves)? as\s+)$",
+                     before, _F):
+            continue
+        sex = (sec, s, m)
+        break
+    return sex, p.first(cfg["age"])
+
+
+def _reported_gender(p, cfg):
+    """Only wording that explicitly describes gender; never derive it from sex."""
+    for sec, s in p.sents:
+        if sec in ("introduction", "discussion"):
+            continue
+        label = re.search(r"\bgenders?(?: identity| identities)?\b([^;]*)", s, _F)
+        terms = []
+        if label:
+            tail = label.group(1)
+            # Stop before a separate sex statement in the same sentence.
+            tail = re.split(r"\b(?:and\s+)?(?:biological\s+)?sex(?:es)?\b", tail, flags=_F)[0]
+            if re.search(cfg["gender_unknown"], tail, _F):
+                continue
+            end = label.start(1) + len(tail)
+            for pat in (cfg["gender_explicit"], cfg["gender_context"]):
+                terms.extend(re.finditer(pat, s[label.start():end], _F))
+            if terms:
+                lo = min(m.start() for m in terms) + label.start()
+                hi = max(m.end() for m in terms) + label.start()
+                return sec, s, s[lo:hi]
+        explicit = list(re.finditer(cfg["gender_explicit"], s, _F))
+        identity = re.search(r"\b(?:identified|identify|identifies|identifying)(?: themselves)? as\s+(" +
+                             cfg["gender_context"] + ")", s, _F)
+        if identity:
+            return sec, s, identity.group(1)
+        if explicit:
+            return sec, s, s[explicit[0].start():explicit[-1].end()]
+    return None
 
 
 def _comparator(p, cfg, F):
