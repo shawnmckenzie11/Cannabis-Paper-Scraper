@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 CONTENT_TIER_PDF_EXTRACTED = "pdf_extracted"
@@ -60,6 +61,23 @@ def infer_content_tier(row: Dict[str, Any]) -> str:
     if _has_text(row.get("full_text_link")):
         return CONTENT_TIER_PDF_LINK
     return CONTENT_TIER_ABSTRACT_ONLY
+
+
+def paper_source_tier(row: Dict[str, Any]) -> str:
+    """Contract source_tier from the classifier label that records which text was read.
+
+    A full-text link alone does not mean the full text was read. Unrecognized labels
+    remain unknown.
+    """
+    version = str(row.get("classifier_version") or "").strip()
+    if version.startswith(("llm-pdf-reclassify-", "maude-pdf-")):
+        return "pdf_extracted"
+    if version.startswith("llm-reclassify-"):
+        return "abstract_reclassify"
+    maude = re.match(r"maude-(\d+)\.(\d+)", version)
+    if version == "heuristic-1.0.0" or (maude and (int(maude[1]), int(maude[2])) >= (2, 6)):
+        return "abstract_only"
+    return "unknown"
 
 
 def content_tier_sql_clause(tier: str, *, table_alias: str = "papers") -> Tuple[str, List[Any]]:
