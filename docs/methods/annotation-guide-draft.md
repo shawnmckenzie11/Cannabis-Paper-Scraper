@@ -120,7 +120,7 @@ When AI and human disagree:
 1. Prefer the human after review (`human_override`).  
 2. Keep the AI value in audit elsewhere if the platform supports it (feedback_audit spirit).  
 3. Do not silently blend values.  
-4. Gold policy for adjudication disagreements = Shawn Q16 (unanswered here).
+4. Disagreements in the reference set follow the [adjudication guide](adjudication-guide.md) (Shawn, Nov 1, 2026): the biomedical lead adjudicates, except on the 8 overlap papers, where her first submitted entry is the reference.
 
 ---
 
