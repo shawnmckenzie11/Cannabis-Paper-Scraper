@@ -216,6 +216,8 @@ def pull_affected_papers(sqlite_path: str, paper_ids: Sequence[int]) -> Dict[str
         check=False,
     )
     if proc.returncode != 0:
+        logger.error("Pulling affected papers failed (exit %s): %s", proc.returncode,
+                     (proc.stderr or proc.stdout or "").strip())
         return {
             "pulled": 0,
             "skipped": False,
